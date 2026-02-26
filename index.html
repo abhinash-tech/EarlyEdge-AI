@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Student Performance Predictor - Ultra Pro</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:white;
+}
+
+.container{
+    width:95%;
+    max-width:900px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+input{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    grid-column: span 2;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#00c6ff;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    border-radius:12px;
+    text-align:center;
+    display:none;
+}
+
+.low{ background:#00b894; }
+.medium{ background:#fdcb6e; color:black;}
+.high{ background:#d63031; }
+
+canvas{
+    margin-top:20px;
+}
+
+@media(max-width:700px){
+    .grid{ grid-template-columns:1fr; }
+    button{ grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🤖 AI Student Performance Predictor</h1>
+
+<div class="grid">
+<input type="text" id="name" placeholder="Student Name">
+<input type="number" id="attendance" placeholder="Attendance (%)">
+
+<input type="number" id="math" placeholder="Math Marks">
+<input type="number" id="science" placeholder="Science Marks">
+
+<input type="number" id="english" placeholder="English Marks">
+<input type="number" id="hours" placeholder="Study Hours / Day">
+
+<button onclick="predict()">Predict with AI</button>
+</div>
+
+<div id="resultBox" class="result">
+<h2 id="riskText"></h2>
+<p id="confidence"></p>
+<p id="recommendation"></p>
+<canvas id="performanceChart"></canvas>
+<button onclick="downloadReport()">Download PDF Report</button>
+</div>
+
+</div>
+
+<script>
+
+let chart;
+
+function predict(){
+
+let name=document.getElementById("name").value;
+let math=parseInt(document.getElementById("math").value)||0;
+let science=parseInt(document.getElementById("science").value)||0;
+let english=parseInt(document.getElementById("english").value)||0;
+let attendance=parseInt(document.getElementById("attendance").value)||0;
+let hours=parseInt(document.getElementById("hours").value)||0;
+
+let avg=(math+science+english)/3;
+let aiScore=(avg*0.6)+(attendance*0.25)+(hours*5*0.15);
+let confidencePercent=Math.min(95,Math.round(aiScore+10));
+
+let risk="";
+let recommendation="";
+
+if(aiScore>=75){
+risk="LOW RISK";
+recommendation="Performance is stable. Encourage advanced learning.";
+document.getElementById("resultBox").className="result low";
+}
+else if(aiScore>=50){
+risk="MEDIUM RISK";
+recommendation="Needs monitoring. Suggest mentorship & extra practice.";
+document.getElementById("resultBox").className="result medium";
+}
+else{
+risk="HIGH RISK";
+recommendation="Immediate intervention required. Parent-teacher meeting recommended.";
+document.getElementById("resultBox").className="result high";
+}
+
+document.getElementById("riskText").innerHTML=`${name} is at ${risk}`;
+document.getElementById("confidence").innerHTML=`AI Confidence: ${confidencePercent}%`;
+document.getElementById("recommendation").innerHTML=recommendation;
+
+document.getElementById("resultBox").style.display="block";
+
+if(chart) chart.destroy();
+
+chart=new Chart(document.getElementById("performanceChart"),{
+type:'bar',
+data:{
+labels:['Average Marks','Attendance','Study Impact'],
+datasets:[{
+label:'Performance Factors',
+data:[avg,attendance,hours*10],
+backgroundColor:['#0984e3','#6c5ce7','#00cec9']
+}]
+}
+});
+}
+
+function downloadReport(){
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+
+doc.text("AI Student Performance Report",20,20);
+doc.text(document.getElementById("riskText").innerText,20,40);
+doc.text(document.getElementById("confidence").innerText,20,50);
+doc.text(document.getElementById("recommendation").innerText,20,60);
+
+doc.save("Student_Report.pdf");
+}
+
+</script>
+
+</body>
+</html>
